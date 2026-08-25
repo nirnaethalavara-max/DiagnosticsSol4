@@ -1,0 +1,36 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<TargetFramework>net6.0-windows</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UseWPF>true</UseWPF>
+		<!-- ВАЖНА: Гэты радок задае іконку для самога .exe файла -->
+		<ApplicationIcon>app_icon.ico</ApplicationIcon>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<Compile Remove="ViewModels\ViewModelBase.cs" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Diagnostics.Shared\Diagnostics.Shared.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- ГЭТА ВЫПРАВІЦЬ ПАМЫЛКУ: Вяртаем пакет для працы з JWT токенамі -->
+
+
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.0.0" />
+		<PackageReference Include="Refit.HttpClientFactory" Version="6.3.2" />
+		<PackageReference Include="ScottPlot.WPF" Version="5.1.59" />
+		<PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="6.35.0" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- ВАЖНА: Гэты радок зашывае іконку ўнутр рэсурсаў WPF, каб не было XamlParseException -->
+		<Resource Include="app_icon.ico" />
+	</ItemGroup>
+
+</Project>

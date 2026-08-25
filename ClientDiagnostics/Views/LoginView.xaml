@@ -1,0 +1,93 @@
+﻿<UserControl x:Class="ClientDiagnostics.Views.LoginView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:ClientDiagnostics.Views"
+             mc:Ignorable="d" 
+            d:DesignHeight="600" d:DesignWidth="900"
+             Background="#F3F4F6">
+    <Grid>
+        <!-- Цэнтральная картка формы ўваходу -->
+        <Border Background="White" 
+                Width="400" 
+                VerticalAlignment="Center" 
+                HorizontalAlignment="Center" 
+                CornerRadius="8" 
+                Padding="30">
+
+            <!-- Эфект цені для карткі -->
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="15" Direction="270" ShadowDepth="3" Opacity="0.1"/>
+            </Border.Effect>
+
+            <StackPanel>
+                <!-- Загаловак -->
+                <TextBlock Text="Сістэма Дыягностыкі" 
+                           FontSize="24" 
+                           FontWeight="Bold" 
+                           Foreground="#1F2937" 
+                           HorizontalAlignment="Center" 
+                           Margin="0,0,0,5"/>
+
+                <TextBlock Text="Калі ласка, увайдзіце ў свой уліковы запіс" 
+                           FontSize="13" 
+                           Foreground="#6B7280" 
+                           HorizontalAlignment="Center" 
+                           Margin="0,0,0,25"/>
+
+                <!-- Поле Лагіна -->
+                <TextBlock Text="Лагін" FontWeight="SemiBold" Foreground="#374151" Margin="0,0,0,5"/>
+                <!-- Біндынг да ўласцівасці Username з нашай LoginViewModel -->
+                <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" 
+                         Height="35" 
+                         VerticalContentAlignment="Center" 
+                         Padding="5,0" 
+                         Margin="0,0,0,15"/>
+
+                <!-- Поле Пароля -->
+                <TextBlock Text="Пароль" FontWeight="SemiBold" Foreground="#374151" Margin="0,0,0,5"/>
+                <!-- Даем PasswordBox імя, каб перадаць яго ў каманду -->
+                <PasswordBox x:Name="TxtPassword" 
+                             Height="35" 
+                             VerticalContentAlignment="Center" 
+                             Padding="5,0" 
+                             Margin="0,0,0,25"/>
+
+                <!-- Кнопка Увайсці -->
+                <!-- Перадаем сам PasswordBox як параметр каманды (CommandParameter) -->
+                <Button Content="Увайсці" 
+        Command="{Binding LoginCommand}"
+        CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=UserControl}}" 
+
+                Height="40" 
+                        Background="#2563EB" 
+                        Foreground="White" 
+                        FontWeight="Bold" 
+                        FontSize="15"
+                        Cursor="Hand"
+                        Margin="0,0,0,15">
+                    <Button.Style>
+                        <Style TargetType="Button">
+                            <!-- Калі IsLoading = true, кнопка будзе шэрай (ваша ўмова CanLogin) -->
+                            <Style.Triggers>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter Property="Background" Value="#9CA3AF"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+
+                <!-- Спасылка на рэгістрацыю -->
+                <Button Content="Стварыць уліковы запіс лекара" 
+                        Command="{Binding OpenRegisterCommand}"
+                        Background="Transparent" 
+                        BorderBrush="Transparent" 
+                        Foreground="#2563EB" 
+                        Cursor="Hand" 
+                        HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

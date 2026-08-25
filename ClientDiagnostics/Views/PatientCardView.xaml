@@ -1,0 +1,197 @@
+﻿<UserControl x:Class="ClientDiagnostics.Views.PatientCardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:ClientDiagnostics"
+             xmlns:ScottPlot="http://schemas.scottplot.net/2008/xaml/presentation"
+             xmlns:viewModels="clr-namespace:ClientDiagnostics.ViewModels"
+             mc:Ignorable="d"
+             d:DataContext="{d:DesignInstance Type=viewModels:PatientCardViewModel}"
+             Background="#F9FAFB">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+    </UserControl.Resources>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Загаловак і кнопка Назад -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,15">
+            <Button Content="⬅ Назад" 
+                    Command="{Binding GoBackCommand}"
+                    Padding="10,5"
+                    Background="#4B5563"
+                    Foreground="White"
+                    BorderBrush="Transparent"
+                    Cursor="Hand"
+                    Margin="0,0,15,0"/>
+            <TextBlock Text="{Binding PatientName}" FontSize="22" FontWeight="Bold" Foreground="#1F2937" VerticalAlignment="Center"/>
+            <TextBlock Text=" — гісторыя аналізаў" FontSize="16" Foreground="#6B7280" VerticalAlignment="Center" Margin="5,0,0,0"/>
+        </StackPanel>
+
+        <!-- Асноўная вобласць: табліца + графік -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Левая частка: Табліца аналізаў -->
+            <Border Grid.Column="0" Background="White" CornerRadius="8" Padding="10" Margin="0,0,10,0">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="10" Direction="270" ShadowDepth="1" Opacity="0.05"/>
+                </Border.Effect>
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock Text="Спіс аналізаў" FontSize="16" FontWeight="SemiBold" Foreground="#374151"/>
+                        <ProgressBar IsIndeterminate="True" Width="80" Height="4" Margin="15,0,0,0" 
+                                     Visibility="{Binding IsLoading, Converter={StaticResource BooleanToVisibilityConverter}}"/>
+                    </StackPanel>
+
+                    <DataGrid Grid.Row="1" 
+                              ItemsSource="{Binding TestHistory}"
+                              SelectedItem="{Binding SelectedTest}"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              IsReadOnly="True"
+                              Background="Transparent"
+                              BorderBrush="Transparent"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="#E5E7EB"
+                              RowHeight="35">
+                        <DataGrid.ColumnHeaderStyle>
+                            <Style TargetType="DataGridColumnHeader">
+                                <Setter Property="Background" Value="#F3F4F6"/>
+                                <Setter Property="Foreground" Value="#374151"/>
+                                <Setter Property="FontWeight" Value="Bold"/>
+                                <Setter Property="Padding" Value="8,4"/>
+                                <Setter Property="BorderBrush" Value="Transparent"/>
+                            </Style>
+                        </DataGrid.ColumnHeaderStyle>
+
+                        <DataGrid.Columns>
+                            <!-- Калонка з CheckBox для выбару тэстаў -->
+                            <DataGridTemplateColumn Header="Выбраць" Width="60">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}"
+                                                  HorizontalAlignment="Center"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <DataGridTextColumn Header="Тэст" Binding="{Binding Test.TestName}" Width="*"/>
+                            <DataGridTextColumn Header="Вынік" Binding="{Binding Test.ResultValue}" Width="80"/>
+                            <DataGridTextColumn Header="Адзінкі" Binding="{Binding Test.UnitOfMeasure}" Width="80"/>
+                            <DataGridTextColumn Header="Дата" Binding="{Binding Test.TestDate, StringFormat={}{0:dd.MM.yyyy}}" Width="100"/>
+                            <DataGridTemplateColumn Header="Стан" Width="100">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Test.ConditionName}" 
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       FontWeight="SemiBold">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <!-- Колер па змаўчанні (калі StatusId = null ці невядомы) -->
+                                                    <Setter Property="Foreground" Value="Gray"/>
+                                                    <Style.Triggers>
+                                                        <!-- StatusId = 0: Норма -->
+                                                        <DataTrigger Binding="{Binding Test.StatusId}" Value="0">
+                                                            <Setter Property="Foreground" Value="#2E7D32"/>
+                                                            <!-- цёмна-зялёны -->
+                                                        </DataTrigger>
+                                                        <!-- StatusId = 1: Падвышаны -->
+                                                        <DataTrigger Binding="{Binding Test.StatusId}" Value="1">
+                                                            <Setter Property="Foreground" Value="#C62828"/>
+                                                            <!-- цёмна-чырвоны -->
+                                                        </DataTrigger>
+                                                        <!-- StatusId = 2: Паніжаны -->
+                                                        <DataTrigger Binding="{Binding Test.StatusId}" Value="2">
+                                                            <Setter Property="Foreground" Value="#1565C0"/>
+                                                            <!-- цёмна-сіні -->
+                                                        </DataTrigger>
+                                                        <!-- StatusId = 3: Няма нормы -->
+                                                        <DataTrigger Binding="{Binding Test.StatusId}" Value="3">
+                                                            <Setter Property="Foreground" Value="#757575"/>
+                                                            <!-- шэры -->
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Кнопкі дзеянняў -->
+                    <WrapPanel Grid.Row="2" Margin="0,10,0,0">
+                        <Button Content="🧪 Аўтадыягностыка" 
+            Command="{Binding RunAutoDiagnosticsCommand}"
+            Padding="10,5"
+            Background="#2563EB"
+            Foreground="White"
+            BorderBrush="Transparent"
+            Cursor="Hand"
+            Margin="0,0,10,5"/>
+                        <Button Content="🧪 Па выбраных" 
+            Command="{Binding RunSelectedDiagnosticsCommand}"
+            Padding="10,5"
+            Background="#10B981"
+            Foreground="White"
+            BorderBrush="Transparent"
+            Cursor="Hand"
+            Margin="0,0,10,5"/>
+                        <Button Content="🗑 Выдаліць выбраны аналіз" 
+            Command="{Binding DeleteSelectedTestCommand}"
+            Padding="10,5"
+            Background="#EF4444"
+            Foreground="White"
+            BorderBrush="Transparent"
+            Cursor="Hand"
+            Margin="0,0,10,5"/>
+                        <Button Content="✏️ Рэдагаваць пацыента" 
+            Command="{Binding EditPatientCommand}"
+            Padding="10,5"
+            Background="#F59E0B"
+            Foreground="White"
+            BorderBrush="Transparent"
+            Cursor="Hand"
+            Margin="0,0,0,5"/>
+                    </WrapPanel>
+                </Grid>
+            </Border>
+
+            <!-- Правая частка: Графік -->
+            <Border Grid.Column="1" Background="White" CornerRadius="8" Padding="10">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="10" Direction="270" ShadowDepth="1" Opacity="0.05"/>
+                </Border.Effect>
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="📈 Дынаміка паказчыка" FontSize="14" FontWeight="SemiBold" Foreground="#374151" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                    <ScottPlot:WpfPlot Grid.Row="1" x:Name="WpfPlotCtrl" Loaded="WpfPlotCtrl_Loaded"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>
